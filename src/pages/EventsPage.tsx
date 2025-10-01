@@ -1,15 +1,17 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import { Icon } from 'leaflet';
-import { Calendar, Clock, MapPin, Users, User, X, Check } from 'lucide-react';
-import { mockEvents, mockUsers } from '../data/mockData';
+import { Calendar, Clock, MapPin, Users, User, X, Check, Heart } from 'lucide-react';
+import { mockUsers } from '../data/mockData';
 import type { Event } from '../data/mockData';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import InviteModal from '../components/InviteModal';
+import { useTheme } from '../contexts/ThemeContext';
 import 'leaflet/dist/leaflet.css';
 
 // Fix for default markers in react-leaflet
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 delete (Icon.Default.prototype as any)._getIconUrl;
 Icon.Default.mergeOptions({
     iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
@@ -17,17 +19,43 @@ Icon.Default.mergeOptions({
     shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
 });
 
-interface EventsPageProps {
-    onChatCreated?: (chat: any) => void;
+interface Chat {
+    id: string;
+    name: string;
+    type: 'group' | 'individual';
+    participants: string[];
+    lastMessage: {
+        text: string;
+        sender: string;
+        timestamp: string;
+    };
+    unreadCount: number;
 }
 
-const EventsPage: React.FC<EventsPageProps> = ({ onChatCreated }) => {
+interface EventsPageProps {
+    events: Event[];
+    onEventsUpdate: (events: Event[]) => void;
+    onChatCreated?: (chat: Chat) => void;
+}
+
+const EventsPage: React.FC<EventsPageProps> = ({ events, onEventsUpdate, onChatCreated }) => {
+    const { theme } = useTheme();
     const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
     const [filterCategory, setFilterCategory] = useState<string>('all');
-    const [events, setEvents] = useState<Event[]>(mockEvents);
     const [rsvpStatus, setRsvpStatus] = useState<Record<string, boolean>>({});
     const [showInviteModal, setShowInviteModal] = useState(false);
     const [inviteEvent, setInviteEvent] = useState<Event | null>(null);
+
+    // Update selected event when events change
+    useEffect(() => {
+        if (selectedEvent) {
+            const updatedEvent = events.find(e => e.id === selectedEvent.id);
+            if (updatedEvent) {
+                setSelectedEvent(updatedEvent);
+            }
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [events]);
 
     const categories = [
         { value: 'all', label: 'All Events' },
@@ -43,6 +71,16 @@ const EventsPage: React.FC<EventsPageProps> = ({ onChatCreated }) => {
         : events.filter(event => event.category === filterCategory);
 
 
+    const handleFavorite = (eventId: string) => {
+        const updatedEvents = events.map(event => {
+            if (event.id === eventId) {
+                return { ...event, favorited: !event.favorited };
+            }
+            return event;
+        });
+        onEventsUpdate(updatedEvents);
+    };
+
     const handleRSVP = async (eventId: string) => {
         const isCurrentlyRSVPed = rsvpStatus[eventId];
 
@@ -50,7 +88,7 @@ const EventsPage: React.FC<EventsPageProps> = ({ onChatCreated }) => {
             // Simulate API call
             await new Promise(resolve => setTimeout(resolve, 500));
 
-            setEvents(prev => prev.map(event => {
+            const updatedEvents = events.map(event => {
                 if (event.id === eventId) {
                     const newAttendees = isCurrentlyRSVPed
                         ? event.attendees.filter(id => id !== 'current-user')
@@ -59,7 +97,8 @@ const EventsPage: React.FC<EventsPageProps> = ({ onChatCreated }) => {
                     return { ...event, attendees: newAttendees };
                 }
                 return event;
-            }));
+            });
+            onEventsUpdate(updatedEvents);
 
             setRsvpStatus(prev => ({
                 ...prev,
@@ -96,13 +135,14 @@ const EventsPage: React.FC<EventsPageProps> = ({ onChatCreated }) => {
             await new Promise(resolve => setTimeout(resolve, 500));
 
             // Update event attendees
-            setEvents(prev => prev.map(event => {
+            const updatedEvents = events.map(event => {
                 if (event.id === inviteEvent.id) {
                     const newAttendees = [...new Set([...event.attendees, ...invitedUserIds])];
                     return { ...event, attendees: newAttendees };
                 }
                 return event;
-            }));
+            });
+            onEventsUpdate(updatedEvents);
 
             // Create group chat for event
             const groupChatId = `event-${inviteEvent.id}`;
@@ -163,7 +203,10 @@ const EventsPage: React.FC<EventsPageProps> = ({ onChatCreated }) => {
                     className="z-0"
                 >
                     <TileLayer
-                        url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+                        url={theme === 'dark'
+                            ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+                            : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+                        }
                         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
                     />
 
@@ -209,7 +252,7 @@ const EventsPage: React.FC<EventsPageProps> = ({ onChatCreated }) => {
             </div>
 
             {/* Floating Controls */}
-            <div className="absolute top-4 left-4 z-10">
+            <div className="absolute top-20 left-4 z-10">
                 <Card className="w-64">
                     <CardHeader className="pb-3">
                         <CardTitle className="text-lg">Events</CardTitle>
@@ -233,21 +276,34 @@ const EventsPage: React.FC<EventsPageProps> = ({ onChatCreated }) => {
 
             {/* Floating Event Card */}
             {selectedEvent && (
-                <div className="absolute top-4 right-4 z-10">
-                    <Card className="w-80 max-h-[80vh] overflow-y-auto">
+                <div className="absolute top-20 right-4 z-10">
+                    <Card className="w-80 max-h-[calc(80vh-5rem)] overflow-y-auto">
                         <CardHeader className="pb-3">
                             <div className="flex items-center justify-between">
-                                <div className="flex items-center">
-                                    <div className={`w-4 h-4 rounded-full mr-3 ${getCategoryColor(selectedEvent.category)}`}></div>
-                                    <CardTitle className="text-lg">{selectedEvent.title}</CardTitle>
+                                <div className="flex items-center flex-1 min-w-0">
+                                    <div className={`w-4 h-4 rounded-full mr-3 flex-shrink-0 ${getCategoryColor(selectedEvent.category)}`}></div>
+                                    <CardTitle className="text-lg truncate">{selectedEvent.title}</CardTitle>
                                 </div>
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => setSelectedEvent(null)}
-                                >
-                                    <X className="w-4 h-4" />
-                                </Button>
+                                <div className="flex gap-1 ml-2">
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => handleFavorite(selectedEvent.id)}
+                                        className="flex-shrink-0"
+                                    >
+                                        <Heart
+                                            className={`w-4 h-4 ${selectedEvent.favorited ? 'fill-red-500 text-red-500' : ''}`}
+                                        />
+                                    </Button>
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => setSelectedEvent(null)}
+                                        className="flex-shrink-0"
+                                    >
+                                        <X className="w-4 h-4" />
+                                    </Button>
+                                </div>
                             </div>
                             <CardDescription>{selectedEvent.description}</CardDescription>
                         </CardHeader>

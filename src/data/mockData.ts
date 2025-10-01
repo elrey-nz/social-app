@@ -23,6 +23,7 @@ export interface Event {
   category: 'social' | 'professional' | 'sports' | 'music' | 'food';
   host: string;
   image?: string;
+  favorited?: boolean;
 }
 
 export interface Chat {
@@ -108,87 +109,211 @@ export const mockUsers: User[] = [
   }
 ];
 
-// Mock Events
+// Mock Events - Realistic NYC locations across different boroughs
 export const mockEvents: Event[] = [
   {
     id: '1',
-    title: 'Tech Meetup',
-    description: 'Join us for an evening of networking and tech discussions with industry leaders.',
-    date: '2024-01-15',
-    time: '18:00',
+    title: 'Brooklyn Indie Music Showcase',
+    description: 'Discover emerging artists in an intimate venue. Three bands, one amazing night of indie rock and alternative music.',
+    date: '2025-09-30',
+    time: '20:30',
     location: {
-      name: 'Tech Hub Downtown',
-      lat: 40.7128,
-      lng: -74.0060
+      name: 'Brooklyn Steel, 319 Frost St, Brooklyn',
+      lat: 40.7204,
+      lng: -73.9350
     },
-    attendees: ['1', '2', '3'],
-    maxAttendees: 50,
-    category: 'professional',
-    host: '1'
+    attendees: ['1', '2', '3', '6'],
+    maxAttendees: 150,
+    category: 'music',
+    host: '6',
+    favorited: true
   },
   {
     id: '2',
-    title: 'Weekend Hiking',
-    description: 'Explore beautiful trails in the mountains. All skill levels welcome!',
-    date: '2024-01-20',
-    time: '09:00',
+    title: 'Tech Startup Networking @ Financial District',
+    description: 'Connect with founders, investors, and tech professionals. Drinks and catering provided. Hear pitches from 3 promising startups.',
+    date: '2025-09-30',
+    time: '18:00',
     location: {
-      name: 'Mountain Trail Park',
-      lat: 40.7589,
-      lng: -73.9851
+      name: 'WeWork Wall Street, 88 Pine St, Manhattan',
+      lat: 40.7070,
+      lng: -74.0070
     },
-    attendees: ['4', '5'],
-    maxAttendees: 20,
-    category: 'sports',
-    host: '4'
+    attendees: ['1', '2', '3'],
+    maxAttendees: 80,
+    category: 'professional',
+    host: '1',
+    favorited: true
   },
   {
     id: '3',
-    title: 'Jazz Night',
-    description: 'Live jazz performance at the local venue. Food and drinks available.',
-    date: '2024-01-18',
-    time: '20:00',
+    title: 'Williamsburg Food Market',
+    description: 'Sample cuisines from around the world. 25+ food vendors, live music, and craft beer garden. Bring your appetite!',
+    date: '2025-10-01',
+    time: '12:00',
     location: {
-      name: 'Blue Note Jazz Club',
-      lat: 40.7505,
-      lng: -73.9934
+      name: 'East River State Park, Brooklyn',
+      lat: 40.7212,
+      lng: -73.9581
     },
-    attendees: ['6', '7', '8'],
-    maxAttendees: 100,
-    category: 'music',
-    host: '6'
+    attendees: ['1', '3', '5', '7'],
+    maxAttendees: 300,
+    category: 'food',
+    host: '3',
+    favorited: false
   },
   {
     id: '4',
-    title: 'Food Festival',
-    description: 'Taste amazing dishes from local restaurants and food trucks.',
-    date: '2024-01-25',
-    time: '12:00',
+    title: 'Central Park Pickup Soccer',
+    description: 'Weekly friendly soccer match. All skill levels welcome. Bring water and wear cleats or sneakers.',
+    date: '2025-09-30',
+    time: '17:00',
     location: {
-      name: 'Central Park',
-      lat: 40.7829,
+      name: 'Central Park Great Lawn, Manhattan',
+      lat: 40.7794,
       lng: -73.9654
     },
-    attendees: ['1', '3', '5'],
-    maxAttendees: 200,
-    category: 'food',
-    host: '3'
+    attendees: ['4', '5', '8'],
+    maxAttendees: 30,
+    category: 'sports',
+    host: '4',
+    favorited: true
   },
   {
     id: '5',
-    title: 'Book Club Meeting',
-    description: 'Discussion of this month\'s book: "The Future of Work"',
-    date: '2024-01-22',
+    title: 'Queens Night Market',
+    description: 'Over 100 vendors offering authentic international food and cultural performances. A celebration of Queens diversity!',
+    date: '2025-10-02',
+    time: '18:00',
+    location: {
+      name: 'Flushing Meadows Corona Park, Queens',
+      lat: 40.7401,
+      lng: -73.8448
+    },
+    attendees: ['2', '7', '8'],
+    maxAttendees: 500,
+    category: 'food',
+    host: '2',
+    favorited: false
+  },
+  {
+    id: '6',
+    title: 'Lower East Side Art Gallery Opening',
+    description: 'Contemporary art exhibition featuring local NYC artists. Wine reception and artist meet & greet.',
+    date: '2025-09-30',
     time: '19:00',
     location: {
-      name: 'Community Library',
-      lat: 40.7614,
-      lng: -73.9776
+      name: 'New Museum, 235 Bowery, Manhattan',
+      lat: 40.7223,
+      lng: -73.9916
     },
-    attendees: ['2', '7'],
-    maxAttendees: 15,
+    attendees: ['1', '3', '6', '7'],
+    maxAttendees: 120,
     category: 'social',
-    host: '2'
+    host: '7',
+    favorited: true
+  },
+  {
+    id: '7',
+    title: 'DUMBO Sunrise Yoga & Coffee',
+    description: 'Start your day with outdoor yoga overlooking the Manhattan skyline, followed by artisan coffee and pastries.',
+    date: '2025-10-01',
+    time: '07:00',
+    location: {
+      name: 'Brooklyn Bridge Park, DUMBO',
+      lat: 40.7024,
+      lng: -73.9875
+    },
+    attendees: ['3', '5', '6'],
+    maxAttendees: 40,
+    category: 'sports',
+    host: '5',
+    favorited: false
+  },
+  {
+    id: '8',
+    title: 'Jazz at Lincoln Center Late Night Session',
+    description: 'World-class jazz musicians in an intimate setting. Special guest performers from the Lincoln Center Orchestra.',
+    date: '2025-10-03',
+    time: '22:00',
+    location: {
+      name: 'Dizzy\'s Club, 10 Columbus Circle, Manhattan',
+      lat: 40.7681,
+      lng: -73.9819
+    },
+    attendees: ['6', '7', '8'],
+    maxAttendees: 140,
+    category: 'music',
+    host: '6',
+    favorited: true
+  },
+  {
+    id: '9',
+    title: 'Prospect Park BBQ & Games',
+    description: 'Casual Sunday hangout with BBQ, frisbee, volleyball, and good vibes. Vegetarian options available. BYOB!',
+    date: '2025-10-05',
+    time: '14:00',
+    location: {
+      name: 'Prospect Park Long Meadow, Brooklyn',
+      lat: 40.6602,
+      lng: -73.9690
+    },
+    attendees: ['1', '2', '4', '5', '8'],
+    maxAttendees: 50,
+    category: 'social',
+    host: '4',
+    favorited: false
+  },
+  {
+    id: '10',
+    title: 'East Village Bar Trivia Championship',
+    description: 'Weekly trivia night with themed rounds. Prizes for top 3 teams. Form your squad and test your knowledge!',
+    date: '2025-09-30',
+    time: '20:00',
+    location: {
+      name: 'Professor Thom\'s, 219 2nd Ave, Manhattan',
+      lat: 40.7305,
+      lng: -73.9860
+    },
+    attendees: ['2', '3', '7'],
+    maxAttendees: 80,
+    category: 'social',
+    host: '2',
+    favorited: false
+  },
+  {
+    id: '11',
+    title: 'Rooftop Cinema: Classic Films Under Stars',
+    description: 'Outdoor movie screening with Manhattan skyline views. Tonight: The Godfather. Snacks and drinks available.',
+    date: '2025-10-04',
+    time: '20:30',
+    location: {
+      name: 'Rooftop Films, Industry City Brooklyn',
+      lat: 40.6550,
+      lng: -74.0090
+    },
+    attendees: ['1', '5', '6', '7'],
+    maxAttendees: 200,
+    category: 'social',
+    host: '7',
+    favorited: true
+  },
+  {
+    id: '12',
+    title: 'Astoria Greek Food Festival',
+    description: 'Traditional Greek music, dancing, and authentic cuisine. Gyros, souvlaki, baklava, and live bouzouki performances!',
+    date: '2025-10-06',
+    time: '13:00',
+    location: {
+      name: 'St. Demetrios Church, 30-11 30th Drive, Astoria, Queens',
+      lat: 40.7720,
+      lng: -73.9192
+    },
+    attendees: ['2', '3', '4', '8'],
+    maxAttendees: 400,
+    category: 'food',
+    host: '3',
+    favorited: false
   }
 ];
 
